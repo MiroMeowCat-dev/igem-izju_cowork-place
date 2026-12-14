@@ -8,7 +8,12 @@ RUN npm install --legacy-peer-deps
 
 COPY . .
 RUN npx prisma generate
-ENV NODE_OPTIONS="--max-old-space-size=1536"
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV LOW_MEM_BUILD=true
+ENV SKIP_TYPECHECK=true
+ENV RAYON_NUM_THREADS=1
+ENV UV_THREADPOOL_SIZE=2
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 RUN npm run build
 
 EXPOSE 3000
