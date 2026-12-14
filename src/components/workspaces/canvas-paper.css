@@ -1,0 +1,181 @@
+/* Canvas. Keep the paper, the map and the tools on separate layers. */
+.spatial-shell:has(.module-canvas) {--map-head:96px;--map-side:92px;--map-edge:#dfdad2}
+/* The shell switches rooms before the exiting map has finished fading. */
+.spatial-shell:not(.spatial-focused) .spatial-module-layer:has(.module-canvas) {
+  position:fixed;inset:0;pointer-events:none
+}
+.spatial-shell .spatial-module-content.module-canvas,
+.spatial-shell .module-canvas :is(.canvas-workspace,.canvas-layout) {height:100dvh;min-height:0;background:var(--paper)}
+.spatial-shell .module-canvas .flow-surface {
+  position:absolute;inset:var(--map-head) 0 0 var(--map-side);
+  width:auto;height:auto;background:var(--paper)!important
+}
+.canvas-immersive .module-canvas .flow-surface .react-flow,
+.canvas-immersive .module-canvas .flow-surface .react-flow__background {
+  height:100%;width:100%;background-color:var(--paper)!important;
+  --xy-edge-stroke:#9c98ab;--xy-edge-stroke-width:1.7;--xy-handle-background-color:#827c8c;
+}
+.canvas-immersive .module-canvas .canvas-layout::before {
+  content:"";position:absolute;top:calc(var(--map-head) - 1px);left:var(--map-side);right:26px;border-top:1px solid var(--rule)
+}
+.spatial-shell.canvas-immersive .module-canvas .canvas-progress-hud {
+  top:0;left:var(--map-side);height:var(--map-head);width:auto;max-width:none;
+  display:flex;align-items:center;gap:30px
+}
+.module-canvas .canvas-progress-toggle {
+  width:254px;cursor:pointer;background:none;backdrop-filter:none;border:0;
+  border-left:1px solid var(--map-edge);box-shadow:none;border-radius:0;min-height:0;padding:0 0 0 26px
+}
+.module-canvas .canvas-progress-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+.module-canvas .segmented-progress-track {background:#ebe6dc}
+.module-canvas .canvas-progress-card {
+  position:absolute;top:calc(100% - 7px);left:0;width:min(376px,calc(100vw - var(--map-side) - 16px));
+  margin:0;max-height:calc(100dvh - var(--map-head) - 14px);z-index:5
+}
+.module-canvas :is(.canvas-progress-card,.edge-editor),.canvas-immersive .module-canvas .canvas-workspace .inspector {
+  background:#fffefa;box-shadow:0 10px 35px #42351a12;border:1px solid var(--map-edge);
+  color:var(--ink);backdrop-filter:none;border-radius:16px
+}
+.module-canvas .canvas-progress-card :is(.canvas-progress-switch,.canvas-progress-division) {background:#f7f4ee;border-color:#efe9df}
+.module-canvas .canvas-progress-card :is(strong,.canvas-progress-head,.canvas-progress-division-head,.canvas-progress-focus span) {color:var(--ink)}
+.module-canvas .canvas-progress-card :is(.canvas-progress-switch button.active,b,.canvas-progress-focus strong) {color:var(--blue)}
+.module-canvas .canvas-progress-card :is(.canvas-progress-legend,.canvas-progress-subgroups,.progress-method) {font-size:11px;color:var(--muted)}
+/* The palette sits on the top rule and stays outside the draggable surface. */
+.spatial-shell .dot-companion.at-desk[data-room=canvas] {
+  --seat:207px;--seat-edge:var(--map-head);--seat-right:28px;--ground:.335;
+  --diameter:31%;--x:73%;--y:23%
+}
+.at-desk[data-room=canvas] .muse-scenery {background-image:url(/muse-palette.webp);background-size:contain;aspect-ratio:3}
+
+/* A milestone and its own checklist share one piece of paper. */
+.module-canvas .canvas-workspace .flow-node {
+  background:linear-gradient(122deg,color-mix(in srgb,var(--group-color) 5%,#fffefb),#fffefb 62%);
+  border:1px solid color-mix(in srgb,var(--group-color) 11%,#e9e5dc);
+  border-radius:16px; box-shadow:0 4px 14px #53422b09,0 1px 2px #49392908;
+  padding:13px 15px 9px;min-height:0;color:var(--ink);
+  transition:border-color .18s,box-shadow .18s
+}
+.module-canvas .flow-node .milestone-top {font-size:12px;color:var(--muted);line-height:18px;font-weight:470}
+.module-canvas .branch-name {display:inline-flex;align-items:center;gap:6px}
+.module-canvas .branch-name::before {content:"";width:24px;height:10px;background:var(--group-color);mask:var(--paint) center/100% 100%}
+.module-canvas .milestone-node strong {
+  font-size:16px;font-weight:550;margin:8px 0 9px;line-height:1.42;letter-spacing:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
+}
+.module-canvas .flow-node .flow-node-meta {border:0;padding:0;gap:12px;font-size:12px;color:#72717b;line-height:24px}
+.module-canvas .flow-node-meta span {display:inline-flex;align-items:center;gap:4px}
+.module-canvas .flow-node-meta>:first-child {margin-right:auto}
+.module-canvas .node-pill {padding:0;color:#757580;background:none;box-shadow:none;font-size:11.5px;font-weight:450;gap:5px}
+.module-canvas .node-pill::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.module-canvas .node-pill.active::before {background:#ef8848}
+.module-canvas .node-pill.pending_review {color:#7643ac}
+.module-canvas .node-pill.done {color:#167b68}
+.module-canvas .node-pill.blocked {color:#b33224}
+.module-canvas .flow-node .expand-tasks {
+  display:flex;align-items:center;gap:4px;width:auto;font-size:12px;margin:0 auto 0 -3px;
+  padding:2px 6px 2px 0;line-height:22px;border:none;background:none;color:var(--blue);font-weight:510;cursor:pointer
+}
+.module-canvas .expand-tasks svg {transition:transform .18s}
+.module-canvas .expand-tasks[aria-expanded=true] svg {transform:rotate(180deg)}
+.module-canvas .flow-node .expand-tasks:hover {text-decoration:underline;text-underline-offset:3px}
+.module-canvas .canvas-workspace .flow-node:hover {border-color:color-mix(in srgb,var(--group-color) 55%,white)}
+.module-canvas .canvas-workspace .flow-node.selected {border-color:var(--group-color);box-shadow:0 3px 15px #241b1612}
+.module-canvas .flow-node .react-flow__handle {width:7px;height:7px;top:52px;border:1px solid var(--paper);background:var(--group-color);border-radius:50%}
+.module-canvas .flow-node .task-branch-handle {top:auto;opacity:0}
+.module-canvas .flow-node:hover .task-branch-handle {opacity:1}
+.module-canvas .flow-surface .react-flow__edge-path {stroke:#b6b0a6;stroke-width:1.4;stroke-linecap:round}
+.module-canvas .flow-surface .react-flow__edge:is(:hover,.selected) .react-flow__edge-path {stroke:var(--blue);stroke-width:2}
+.map-tasks {max-height:var(--list-max);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.map-tasks button {
+  display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;gap:7px;
+  height:var(--row-height);width:100%;text-align:left;border-top:1px solid #e8e5df;
+  color:#33323c;cursor:pointer;font-size:12.5px;line-height:1.5;font-weight:440
+}
+.map-tasks button>span {overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.map-tasks button svg {color:var(--group-color);justify-self:center}
+.module-canvas .map-tasks small {font-size:11px;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.map-tasks button:is(:hover,[aria-current]) {color:var(--blue);background:color-mix(in srgb,var(--group-color) 5%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+  .map-tasks {animation:reveal-checklist .21s ease-out}
+  @keyframes reveal-checklist {from {opacity:0;transform:translateY(-5px)}}
+}
+.module-canvas .canvas-layout .canvas-dock,.canvas-immersive .module-canvas .flow-surface .react-flow__controls {
+  border:1px solid #ffffffed;background:#fffdfa9c;
+  box-shadow:0 5px 18px #48433814,0 0 0 1px #42342b10,inset 0 1px 2px #fff;
+  backdrop-filter:blur(12px) saturate(120%)
+}
+.module-canvas .canvas-layout .canvas-dock {bottom:23px;left:calc(50% + var(--map-side) / 2);transform:translateX(-50%);gap:2px;padding:5px 8px}
+.module-canvas .canvas-dock .glass-button {
+  display:flex;gap:6px;align-items:center;white-space:nowrap;box-shadow:none;border:0;
+  background:transparent;color:var(--ink);padding:10px 14px;font-weight:480;font-size:12.5px
+}
+.module-canvas .canvas-dock .glass-button.primary-button {color:var(--blue)}
+.module-canvas .canvas-dock .glass-button:hover {background:var(--wash);color:var(--blue)}
+.canvas-immersive .module-canvas .flow-surface .react-flow__controls {
+  left:14px!important;bottom:24px!important;display:flex;flex-direction:row;border-radius:24px;padding:4px
+}
+.canvas-immersive .module-canvas .flow-surface .react-flow__controls-button {
+  border:none;background:none!important;width:32px;height:32px;border-radius:50%;color:var(--ink)!important
+}
+.canvas-immersive .module-canvas .flow-surface .react-flow__controls-button:hover {background:var(--wash)!important;color:var(--blue)!important}
+.canvas-immersive .module-canvas .flow-surface .react-flow__minimap {
+  right:22px!important;bottom:24px!important;width:146px;height:88px;border:1px solid var(--map-edge);
+  box-shadow:0 2px 10px #241b1108;background:#fffcf7!important;border-radius:12px;overflow:hidden
+}
+.module-canvas .react-flow__minimap svg {width:100%;height:100%}
+.canvas-immersive .module-canvas .canvas-workspace .inspector {
+  top:calc(var(--map-head) + 10px);right:18px;bottom:15px;left:auto;width:min(370px,calc(100vw - var(--map-side) - 24px));max-height:none
+}
+.module-canvas .inspector .inspector-titlebar {background:#fffefa;border-color:var(--map-edge)}
+.module-canvas .inspector :is(.inspector-title>strong,h3,.resource-subhead strong) {color:var(--ink);font-size:14px}
+.module-canvas .inspector :is(.inspector-title-actions button,.inspector-link,.resource-subhead button,.parent-link button,.inspector-button-row .glass-button) {color:var(--blue);background:none;border:0;box-shadow:none;font-size:12px}
+.module-canvas .inspector :is(.inspector-section,.resource-row,.linked-task-row) {border-color:var(--map-edge)}
+.module-canvas .inspector :is(.inspector-group,.inspector-inline-edit) {background:#f4f1eb;color:var(--muted)}
+@media(max-width:980px){
+  .canvas-immersive .module-canvas .flow-surface .react-flow__controls {flex-direction:column;bottom:19px!important;left:4px!important}
+  .spatial-shell:has(.module-canvas) {--map-head:86px}
+  .spatial-shell .dot-companion.at-desk[data-room=canvas] {--seat:177px;--seat-right:18px}
+  .module-canvas .canvas-dock .glass-button {padding:10px;font-size:12px}
+}
+@media(max-width:780px) {
+  .spatial-shell:has(.module-canvas) {--map-side:60px;--map-head:88px}
+  .spatial-shell.canvas-immersive .module-canvas .canvas-progress-hud {gap:13px}
+  .module-canvas .canvas-progress-toggle {padding-left:15px;width:168px;font-size:12px}
+  .canvas-immersive .module-canvas .flow-surface .react-flow__minimap {width:108px;height:72px;right:12px!important;bottom:88px!important}
+  .module-canvas .canvas-layout .canvas-dock {bottom:18px}
+  .module-canvas .inspector-open .canvas-dock {display:none}
+  .canvas-immersive .module-canvas .flow-surface .react-flow__controls {bottom:88px!important}
+}
+@media(max-width:610px) {
+  .spatial-shell .dot-companion.at-desk[data-room=canvas] {--seat:132px;--seat-right:9px}
+  .spatial-shell.canvas-immersive .module-canvas .canvas-progress-hud {flex-direction:column;justify-content:center;align-items:flex-start;gap:4px}
+  .module-canvas .canvas-progress-toggle {padding:0;border:0;font-size:11px;width:158px;gap:3px}
+  .canvas-immersive .module-canvas .flow-surface .react-flow__controls {flex-direction:row}
+  .module-canvas .canvas-layout .canvas-dock {max-width:calc(100vw - var(--map-side) - 8px);padding:4px}
+  .module-canvas .canvas-dock .glass-button {padding:10px 7px;font-size:11px}
+  .module-canvas .canvas-dock .glass-button svg {display:none}
+  .canvas-immersive .module-canvas .flow-surface .react-flow__minimap {width:87px;height:56px}
+  .canvas-immersive .module-canvas .canvas-workspace .inspector {top:auto;bottom:8px;right:8px;width:calc(100vw - var(--map-side) - 14px);height:min(65dvh,570px)}
+  .module-canvas .inspector-open .react-flow__controls {visibility:hidden}
+}
+@media(max-width:355px){
+  .spatial-shell .dot-companion.at-desk[data-room=canvas] {--seat:105px;--diameter:37%}
+  .module-canvas .canvas-dock .glass-button {padding-inline:4px}
+  .canvas-immersive .module-canvas .flow-surface .react-flow__minimap {width:70px}
+}
+.module-canvas .inspector :is(.progress-entry p,.empty-hint,.legacy-note,.resource-subhead strong) {font-size:12px;color:var(--muted);line-height:1.6}
+.module-canvas .inspector :is(.progress-compose,.task-link-form) :is(input,textarea,select) {border-color:var(--map-edge);color:var(--ink);font-size:13px}
+.module-canvas .inspector :is(.progress-compose,.task-link-form,.inspector-footer) .glass-button {color:var(--blue);background:transparent;box-shadow:none;border:0;padding-inline:6px;font-size:12px}
+.module-canvas .inspector .inspector-title-actions button:last-child {font-size:21px;line-height:1;padding:4px}
+.module-canvas .inspector .inspector-title-actions button {white-space:nowrap}
+.module-canvas .inspector .inspector-title {min-width:0;overflow-wrap:anywhere}
+
+@media(max-width:610px){
+  .module-canvas .canvas-progress-toggle .progress-readout strong {font-size:21px}
+  .module-canvas .progress-readout {gap:2px 8px}
+  .module-canvas .progress-copy {font-size:11px}
+  .module-canvas .progress-paint {height:5px}
+}
+@media(max-width:365px){
+  .module-canvas .canvas-progress-toggle {width:130px}
+}

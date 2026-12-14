@@ -1,0 +1,52 @@
+/* Locally served type. Keep interface text separate from document and code styles. */
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/iris/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+/* The first file covers fixed UI strings. Fetch the rest only for dynamic titles and names. */
+@font-face {
+  font-family: "WenKai UI";
+  src: url("/fonts/iris/wenkai-ui.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "WenKai SC";
+  unicode-range: U+4E00-9FFF;
+  src: url("/fonts/iris/wenkai-sc.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.helix-login, .spatial-shell:has(.paper-space) {
+  --interface-type: "Nunito", "DengXian", "等线", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --heading-type: "Nunito", "WenKai UI", "WenKai SC", "Kaiti SC", "STKaiti", "KaiTi", var(--interface-type);
+  font-family: var(--interface-type);
+}
+
+.helix-login :is(.helix-login-chrome, .helix-login-footer, .iorbit-mark b),
+.spatial-shell .workspace-heading > span,
+.spatial-shell .progress-readout strong {
+  font-family: var(--interface-type);
+}
+
+.helix-login .helix-terminal h1,
+.spatial-shell .workspace-heading:is(h1),
+.spatial-shell .paper-body .welcome-name,
+.spatial-shell .paper-body :is(.personal-card-head, .personal-contribution) h2,
+.spatial-shell :is(.notice-heading, .notice-summary, .modal-heading) h2,
+.spatial-shell .journal-feed article h3,
+.spatial-shell .module-canvas .milestone-node strong {
+  font-family: var(--heading-type);
+  font-weight: 500;
+  letter-spacing: .015em;
+  font-synthesis: none;
+  -webkit-text-stroke: .012em;
+}
+.spatial-shell .workspace-heading > span {
+  -webkit-text-stroke: 0;
+  font-weight: 700;
+}

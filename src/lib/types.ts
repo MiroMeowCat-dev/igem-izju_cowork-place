@@ -1,0 +1,27 @@
+export type Role = "admin" | "member";
+export type DivisionId = "wet" | "dry" | "hp";
+export type GroupId = "wetlab" | "modeling" | "hardware" | "software" | "media" | "business";
+export type User = { id: string; username: string; name: string; initials: string; role: Role; group: GroupId | null; color: string; passwordHash?: string; studentId?: string; skills?: string[]; contact?: string; bio?: string; avatarUrl?: string; active?: boolean; lastLoginAt?: string };
+export type TokenScope = "read" | "write";
+export type UserApiToken = { id: string; userId: string; label: string; hash: string; preview: string; scope?: TokenScope; createdAt: string; lastUsedAt?: string; lastTool?: string };
+export type DocSnapshot = { id: string; docId: string; title: string; content: unknown; plainText: string; savedBy: string; source: "agent" | "web"; createdAt: string };
+export type AgentBridgeState = { writePaused: boolean; docSnapshots: DocSnapshot[] };
+export type Group = { id: GroupId; name: string; division: DivisionId; divisionName: string; enabled: boolean; color: string };
+export type Stage = { id: string; name: string; subtitle: string; order: number };
+export type ProgressEntry = { id: string; authorId: string; status: "progress" | "issue" | "completed"; text: string; createdAt: string };
+export type Task = { id: string; title: string; description: string; stageId: string; group: GroupId; priority: "low" | "normal" | "high"; status: "open" | "done"; dueDate: string | null; capacity: number; assigneeIds: string[]; progressLog?: ProgressEntry[]; linkedDocIds?: string[]; linkedFileIds?: string[] };
+export type LabLog = { id: string; title: string; content: unknown; plainText: string; status: "success" | "warning" | "failed"; stageId: string; group: GroupId; authorId: string; createdAt: string; linkedFileIds?: string[] };
+export type BotMessage = { id: string; kind: string; title: string; body: string; status: "pending" | "approved" | "ignored" | "undone"; action: { type: string; payload: Record<string, unknown> } | null; source: string; createdAt: string };
+export type Audit = { id: string; actorId: string | null; action: string; detail: unknown; allowed: boolean; createdAt: string };
+export type CanvasNode = { id: string; position: { x: number; y: number }; data: { title: string; notes?: string; group: GroupId; status: "todo" | "active" | "pending_review" | "done" | "blocked"; weight?: number; linkedDocIds: string[]; linkedFileIds: string[]; linkedTaskIds?: string[]; linkedTaskId?: string; progressLog?: ProgressEntry[] } };
+export type CanvasEdge = { id: string; source: string; target: string; label?: string };
+export type SharedDoc = { id: string; title: string; folder: string; group: GroupId; content: unknown; plainText: string; linkedFileIds: string[]; authorId: string; updatedAt: string };
+export type DriveFile = { id: string; name: string; folder: string; group: GroupId; mimeType: string; size: number; storedName: string; uploaderId: string; createdAt: string };
+export type DriveFolder = { group: GroupId; path: string };
+export type CalendarEvent = { id: string; title: string; start: string; end?: string; allDay?: boolean; kind: "meeting" | "experiment" | "arrangement" | "ddl" | "log"; sourcePlanId?: string; group: GroupId; description?: string; linkedDocId?: string; linkedFileId?: string; createdBy: string };
+export type TeamNotification = { id: string; title: string; body: string; targetGroup: GroupId | DivisionId | "all"; senderId: string; category?: "announcement" | "meeting" | "recruit" | "urgent" | "system"; responses?: Record<string, string>; linkedType?: "file" | "doc" | "canvas" | "task" | "calendar"; linkedId?: string; readBy: string[]; createdAt: string };
+export type PersonalPlanItem = { id: string; userId: string; title: string; horizon: "today" | "week" | "later"; done: boolean; note?: string; linkedType?: "task" | "doc" | "file" | "canvas" | "calendar"; linkedId?: string; createdAt: string };
+export type AiUsageEntry = { id: string; userId: string; scene: string; model: string; promptTokens: number; completionTokens: number; latencyMs: number; ok: boolean; error?: string; createdAt: string };
+export type ServerAiConfig = { provider: "deepseek" | "openai" | "dashscope" | "custom"; apiKey?: string; apiKeyPreview?: string; baseUrl?: string; model?: string; dailyLimit?: number; usage?: { todayDate: string; todayCalls: number; totalCalls: number; totalPromptTokens: number; totalCompletionTokens: number; recentLogs: AiUsageEntry[] } };
+export type State = { users: User[]; apiTokens?: UserApiToken[]; authConfig?: { passwordRequired: boolean }; agentBridge?: AgentBridgeState; aiConfig?: ServerAiConfig; groups: Group[]; stages: Stage[]; tasks: Task[]; logs: LabLog[]; messages: BotMessage[]; audits: Audit[]; canvasNodes: CanvasNode[]; canvasEdges: CanvasEdge[]; docs: SharedDoc[]; files: DriveFile[]; driveFolders?: DriveFolder[]; calendarEvents: CalendarEvent[]; notifications: TeamNotification[]; personalPlans?: PersonalPlanItem[]; revision: number };
+

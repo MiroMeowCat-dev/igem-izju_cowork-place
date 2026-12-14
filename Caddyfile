@@ -1,0 +1,4 @@
+# 自动为 igem.miromeow.xyz 签发并续期免费 Let's Encrypt HTTPS 证书
+igem.miromeow.xyz {
+    reverse_proxy web:3000
+}

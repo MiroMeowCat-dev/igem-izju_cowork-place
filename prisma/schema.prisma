@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id
+  name      String
+  initials  String
+  role      String   @default("member")
+  group     String?
+  color     String
+  createdAt DateTime @default(now())
+  assignments TaskAssignee[]
+  logs      LabLog[]
+  tokens    ApiToken[]
+  audits    AuditLog[]
+}
+
+model GroupSetting {
+  id       String  @id
+  name     String
+  enabled  Boolean @default(true)
+  color    String
+}
+
+model Stage {
+  id       String @id
+  name     String
+  subtitle String
+  order    Int
+  tasks    Task[]
+}
+
+model Task {
+  id          String   @id
+  title       String
+  description String
+  stageId     String
+  group       String
+  priority    String   @default("normal")
+  status      String   @default("open")
+  dueDate     DateTime?
+  capacity    Int      @default(1)
+  createdAt   DateTime @default(now())
+  stage       Stage    @relation(fields: [stageId], references: [id])
+  assignees   TaskAssignee[]
+}
+
+model TaskAssignee {
+  taskId    String
+  userId    String
+  claimedAt DateTime @default(now())
+  task      Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User   @relation(fields: [userId], references: [id])
+  @@id([taskId, userId])
+}
+
+model LabLog {
+  id        String   @id
+  title     String
+  content   Json
+  plainText String
+  status    String
+  stageId   String
+  group     String
+  authorId  String
+  createdAt DateTime @default(now())
+  author    User     @relation(fields: [authorId], references: [id])
+}
+
+model BotMessage {
+  id        String   @id
+  kind      String
+  title     String
+  body      String
+  status    String   @default("pending")
+  action    Json?
+  source    String
+  createdAt DateTime @default(now())
+}
+
+model ApiToken {
+  id        String   @id
+  label     String
+  hash      String   @unique
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id
+  actorId   String?
+  action    String
+  detail    Json
+  allowed   Boolean
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id])
+}
+
+model WorkspaceExtras {
+  id       String @id
+  data     Json
+  revision Int    @default(1)
+}
