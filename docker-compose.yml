@@ -15,9 +15,7 @@ services:
       retries: 5
 
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/miromeowcat-dev/igem-izju_cowork-place:latest
     restart: unless-stopped
     depends_on:
       postgres:
